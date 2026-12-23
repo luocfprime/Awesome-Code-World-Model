@@ -80,7 +80,6 @@ technical_details:
         RGB and color-encoded XYZ guidance videos rendered from an authored 4D scene in a shared world
         frame.
       modalities: [rgb, video, geometry]
-      engine: Blender
       evidence:
         source: https://worldbind.github.io/
         location: Method, inference diagram and Represent
