@@ -204,4 +204,60 @@ module_coverage:
       source: https://worldbind.github.io/
       location: Method, Training Data and Model Adaptation
       checked: '2026-12-23'
+  classification:
+    status: partial
+    scope: [official_resources]
+    evidence:
+      source: https://worldbind.github.io/
+      location: Abstract and Method, inference diagram
+      checked: '2026-12-24'
+  resources:
+    evidence:
+      source: https://worldbind.github.io/
+      location: Project homepage and author links
+      checked: '2026-12-24'
+    status: partial
+    scope: [official_resources]
+  models:
+    status: partial
+    scope: [official_resources]
+    evidence:
+      source: https://worldbind.github.io/
+      location: Individual Tasks and Model Adaptation
+      checked: '2026-12-24'
+  proxies:
+    status: partial
+    scope: [official_resources]
+    evidence:
+      source: https://worldbind.github.io/
+      location: Method, Represent and Infer
+      checked: '2026-12-24'
+  conditioning:
+    status: partial
+    scope: [official_resources]
+    evidence:
+      source: https://worldbind.github.io/
+      location: Method, shared coordinates and reference inputs
+      checked: '2026-12-24'
+  training:
+    status: partial
+    scope: [official_resources]
+    evidence:
+      source: https://worldbind.github.io/
+      location: Training Data and Model Adaptation
+      checked: '2026-12-24'
+  datasets:
+    evidence:
+      source: https://worldbind.github.io/
+      location: Training Data, video counts
+      checked: '2026-12-24'
+    status: partial
+    scope: [official_resources]
+  evaluations:
+    status: partial
+    scope: [abstract]
+    evidence:
+      source: https://arxiv.org/abs/2612.11686
+      location: Abstract, comparison to specialized methods
+      checked: '2026-12-24'
 added: '2026-12-23'
