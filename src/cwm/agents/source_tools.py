@@ -19,6 +19,7 @@ from io import BytesIO
 from pathlib import Path
 from threading import Lock
 from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
+from urllib.request import getproxies_environment, proxy_bypass_environment
 
 import urllib3
 
@@ -147,14 +148,37 @@ class PageText(HTMLParser):
             self.parts.append(data)
 
 
+def source_proxies():
+    """Read only the HTTPS proxy and bypass list, without passing credentials to workers."""
+    proxies = getproxies_environment()
+    proxy = proxies.get("https")
+    if not proxy:
+        return {}
+    parsed = urlsplit(proxy)
+    if (
+        parsed.scheme not in ("http", "https")
+        or not parsed.hostname
+        or parsed.port == 0
+        or parsed.username is not None
+        or parsed.path not in ("", "/")
+        or parsed.query
+        or parsed.fragment
+    ):
+        raise ValueError("Expected a credential-free HTTP or HTTPS proxy")
+    return {key: proxies[key] for key in ("https", "no") if key in proxies}
+
+
 @contextmanager
 def public_response(url, method="GET", headers=None):
     """Connect only to a verified IP. Keep TLS checks and Host bound to the original name."""
     parsed, port, address = public_address(url)
-    with urllib3.HTTPSConnectionPool(
-        address, port, server_hostname=parsed.hostname, assert_hostname=parsed.hostname, timeout=10
-    ) as pool:
-        target = urlunsplit(("", "", parsed.path or "/", parsed.query, ""))
+    proxies = source_proxies()
+    proxy = None if proxy_bypass_environment(parsed.netloc, proxies) else proxies.get("https")
+    tls = dict(server_hostname=parsed.hostname, assert_hostname=parsed.hostname, timeout=10)
+    # Tunnel to the checked IP so a proxy cannot resolve the source hostname a second time.
+    host = f"[{address}]" if ":" in address else address
+    target = urlunsplit(("https", f"{host}:{port}", parsed.path or "/", parsed.query, ""))
+    with urllib3.ProxyManager(proxy, **tls) if proxy else urllib3.PoolManager(**tls) as pool:
         with closing(
             pool.request(
                 method,
@@ -293,6 +317,8 @@ def worker(request):
 
 def run_child(request, timeout):
     """Kill the trusted read worker on DNS, network or parser timeout."""
+    env = {"LANG": "C.UTF-8"}
+    env.update({f"{key}_proxy": value for key, value in source_proxies().items()})
     result = subprocess.run(
         [sys.executable, "-I", str(Path(__file__).resolve()), "--worker"],
         input=json.dumps(request),
@@ -300,7 +326,7 @@ def run_child(request, timeout):
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,
         timeout=timeout,
-        env={"LANG": "C.UTF-8"},
+        env=env,
         check=True,
     )
     return json.loads(result.stdout)

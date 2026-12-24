@@ -58,12 +58,12 @@ def test_single_file_retry_and_fallback(checkout, tmp_path, monkeypatch):
         for method, endpoint, body in calls:
             assert (method, endpoint) == ("PUT", "/contents/data/metrics.json")
             assert base64.b64decode(body["content"]) == (tmp_path / FILE).read_bytes()
-            assert body["message"] == "Refresh community metrics"
+            assert body["message"] == "bot(metrics): refresh community statistics"
             assert body["sha"] == checkout("rev-parse", "HEAD:" + FILE)
         assert [call[2]["branch"] for call in calls[:2]] == ["main"] * min(2, failures + 1)
         if failures == 2:
             branch = calls[-1][2]["branch"]
-            assert client.post.call_args.args[1]["title"] == "Refresh community metrics"
+            assert client.post.call_args.args[1]["title"] == "bot(metrics): refresh community statistics"
             assert branch.startswith("automation/metrics-")
             assert client.post.call_args.args[1]["head"] == branch
         else:

@@ -572,6 +572,16 @@ def test_automated_pr_draft_and_duplicate_handling(case, catalog_data, tmp_path,
     assert url == pr["html_url"]
     assert created == (case != "duplicate")
     if created:
+        prefix = {
+            "issue": "bot(intake): add",
+            "draft": "bot(intake): add",
+            "maintenance": "bot(discovery): add",
+            "maintenance-draft": "bot(discovery): add",
+            "update": "bot(maintenance): update",
+        }[case]
+        expected = f"{prefix} {paper['title']}"
+        assert client.post.call_args_list[1].args[1]["message"] == expected
+        assert client.post.call_args.args[1]["title"] == expected
         assert client.post.call_args.args[1]["draft"] == case.endswith("draft")
     else:
         client.post.assert_not_called()

@@ -6,7 +6,7 @@ import subprocess
 import time
 
 from cwm import ROOT
-from cwm.github import GitHub, GitHubError
+from cwm.github import GitHub, GitHubError, automated_title
 from cwm.publishing import metrics
 
 FILE = metrics.PATH.relative_to(ROOT).as_posix()
@@ -31,7 +31,7 @@ def submit(client, sha, root=ROOT):
         return
     endpoint = client.repo("/contents/" + FILE)
     payload = {
-        "message": "Refresh community metrics",
+        "message": automated_title("metrics", "refresh community statistics"),
         "sha": old,
         "content": base64.b64encode(path.read_bytes()).decode(),
     }

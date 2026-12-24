@@ -21,6 +21,10 @@ PAPER_PATH = re.compile(r"data/papers/([a-z0-9]+(?:-[a-z0-9]+)*)\.yaml\Z")
 MAX_API_BYTES = 8 * 1024 * 1024
 
 
+def automated_title(scope: str, subject: str) -> str:
+    return f"bot({scope}): {' '.join(subject.split())}"
+
+
 class GitHubError(ValueError):
     """A safe operational or validation error from GitHub access."""
 

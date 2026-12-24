@@ -8,7 +8,7 @@ from cwm.catalog.core import decode_paper_yaml
 from cwm.catalog.format_papers import format_paper
 from cwm.catalog.identifiers import paper_keys
 from cwm.catalog.json_source import digest
-from cwm.github import PAPER_PATH, GitHub, head_paper_tree, paper_blob
+from cwm.github import PAPER_PATH, GitHub, automated_title, head_paper_tree, paper_blob
 from cwm.intake.proposals import InvalidProposal, validate_draft
 
 
@@ -75,8 +75,11 @@ def submit_paper(repo, paper, catalog, vocab, notes, *, issue=None, before=None,
         return f"https://github.com/{repo}/tree/{branch}", False
 
     # Build an immutable one-file tree, then create a new ref atomically. Never update a ref.
-    action = "Update" if before else "Add"
-    title = f"{action} {' '.join(paper['title'].split())}"
+    if before is not None:
+        title = automated_title("maintenance", f"update {paper['title']}")
+    else:
+        scope = "intake" if issue is not None else "discovery"
+        title = automated_title(scope, f"add {paper['title']}")
     base = client.get(api("/git/commits/" + main))["tree"]["sha"]
     tree = client.post(
         api("/git/trees"),

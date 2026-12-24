@@ -6,6 +6,19 @@
 
 The static site uses `cwm build --repository owner/name`, then `GITHUB_REPOSITORY`, then the upstream repository. This controls deployment URLs, feeds and contribution links. Local Git remotes have no effect.
 
+## Automated titles
+
+Use `bot(scope): action target` for bot-created issues, pull requests and commit subjects. Use the same title for a pull request and its commit, including drafts.
+
+| Source | Title |
+| --- | --- |
+| Newly discovered paper | `bot(discovery): add <title>` |
+| Existing paper update | `bot(maintenance): update <title>` |
+| Paper proposal from a Quick Issue | `bot(intake): add <title>` |
+| Community metrics update | `bot(metrics): refresh community statistics` |
+
+Human submissions through the Quick paper suggestion form keep `[Suggestion]`.
+
 ## Submit with your agent
 
 Give the [add-paper skill](.agents/skills/add-paper/SKILL.md) one primary link. Confirm the proposed facts, sources, open questions and optional reading suggestions. Submit the reviewed diff from your fork. Use a draft PR for incomplete records. A complete proposal can start ready for review. Corrections preserve the permanent ID, first publication and existing evidence.
@@ -100,6 +113,8 @@ uv run --all-groups pytest -v --reuse-site
 for file in site/*.js site/query.cjs; do node --check "$file" || exit 1; done
 node --test --test-concurrency=1 tests/home.test.cjs tests/query-editor.test.mjs
 ```
+
+Research downloads honor `https_proxy` and `no_proxy` (lowercase takes precedence over uppercase). Without an HTTPS proxy they connect directly. Use a trusted HTTP or HTTPS proxy that accepts CONNECT to public IP addresses. The isolated reader does not accept proxy credentials.
 
 The default test suite runs offline. Use `uv run --all-groups pytest --live -vs tests/test_live.py` to check arXiv, PDF extraction, GitHub and Hugging Face. The **Validate collection** manual run with **live** selected runs only these public checks and skips deployment. For billable screening, intake and independent review of one sample, supply `LLM_API_KEY` locally and run `uv run --all-groups pytest --live --paid -vs tests/test_live.py` with explicit authorization. These tests never submit a proposal or update the catalog.
 
