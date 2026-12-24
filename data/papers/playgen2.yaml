@@ -14,7 +14,6 @@ date_basis: arxiv_first_submission
 tldr: >-
   Learns explicit 3D game-state dynamics and renders them separately, supporting persistent memory and
   programmable interventions. Its transition model is learned rather than synthesized world code.
-
 abstract: >-
   Building a playable world requires more than generating plausible video: it demands responsive control,
   persistent spatial structure, and coherent interactions with dynamic entities. Using generated frames
@@ -42,9 +41,6 @@ technical_details:
     - supported: null
       note: >-
         Source establishes delivery mode; acceleration is not established by streaming alone.
-
-
-
   video_generation:
     configurations:
       - delivery: [streaming]
@@ -61,6 +57,49 @@ resources:
     kind: code
     url: https://github.com/MajorDavidZhang/PlayGen-2
     provenance: https://arxiv.org/abs/2611.07867
+  - id: weights
+    kind: weights
+    url: >-
+      https://github.com/MajorDavidZhang/PlayGen-2/releases/download/v0.1.0/playgen2-weights.zip
+    role: official
+    provenance: https://github.com/MajorDavidZhang/PlayGen-2
+    note: >-
+      Archive URL is linked in the repository README; its contents were not independently inspected.
+    evidence:
+      source: https://github.com/MajorDavidZhang/PlayGen-2
+      location: README, Install
+      checked: '2026-11-24'
+components:
+  - note: >-
+      The v0.1.0 release describes standalone single-player inference with a Freedoom2 MAP01 scene; this
+      is narrower than the paper's demonstrated capabilities.
+    id: single_player_inference
+    kind: inference
+    resource: code
+    release:
+      released: true
+      coverage: partial
+      access: public
+      resource: code
+      evidence:
+        source: https://github.com/MajorDavidZhang/PlayGen-2/releases/tag/v0.1.0
+        location: PlayGen2 v0.1.0 release description
+        checked: '2026-11-24'
+  - note: >-
+      The release describes weights for the world-state model, RGB renderer and VAE. Completeness relative
+      to all paper configurations was not established.
+    id: pretrained_weights
+    kind: weights
+    resource: weights
+    release:
+      released: true
+      coverage: unknown
+      access: public
+      resource: weights
+      evidence:
+        source: https://github.com/MajorDavidZhang/PlayGen-2/releases/tag/v0.1.0
+        location: PlayGen2 v0.1.0 release description and weights archive
+        checked: '2026-11-24'
 resources_checked: '2026-11-24'
 resources_note: >-
   Official resources checked against primary abstract/project/repository. No code execution or independent
@@ -70,4 +109,18 @@ verification:
   basis: primary_abstract
   checked: '2026-11-24'
   source: https://arxiv.org/abs/2611.07867
+module_coverage:
+  resources:
+    note: >-
+      Checked the stated single-player release scope and weights link, not the downloaded archives or
+      the full set of paper configurations.
+    evidence:
+      - source: https://github.com/MajorDavidZhang/PlayGen-2/releases/tag/v0.1.0
+        location: PlayGen2 v0.1.0 release description
+        checked: '2026-11-24'
+      - source: https://github.com/MajorDavidZhang/PlayGen-2
+        location: README, Install and Initialization
+        checked: '2026-11-24'
+    status: partial
+    scope: [abstract, official_resources]
 added: '2026-11-24'
