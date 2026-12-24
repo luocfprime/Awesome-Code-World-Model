@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 from cwm.agents.source_tools import SourceReader
 from cwm.catalog.identifiers import identifier_key, paper_keys
 from cwm.intake.sources import normalized_title
-from cwm.maintenance import editions
+from cwm.maintenance import editions, revisions
 from cwm.maintenance.activity import inspect_activity
 from cwm.maintenance.links import filter_changes, release_links, resource_key
 from cwm.maintenance.queue import enqueue, save, state
@@ -202,8 +202,20 @@ def lead_disposition(source, before, draft):
 
         prior, proposed = preprint(before), preprint(draft)
         version = str(source["version"])
-        if int(version) > 1 and str(prior.get("version", "1")).removeprefix("v") != version:
-            record(f"arXiv:{aid}v{version}", str(proposed.get("version", "")).removeprefix("v") == version)
+        if (
+            str(prior.get("version", "")).removeprefix("v") != version
+            or prior.get("updated") != source.get("updated")
+            or revisions.changed_text(before, source)
+        ):
+            record(
+                f"arXiv:{aid}v{version}",
+                str(proposed.get("version", "")).removeprefix("v") == version
+                and (
+                    not source.get("updated")
+                    or proposed.get("updated", proposed.get("date")) == source["updated"]
+                )
+                and not revisions.changed_text(draft, source),
+            )
         if source.get("doi") and (doi := identifier_key(source["doi"], "doi")) not in paper_keys(before):
             record(source["doi"], doi in keys)
         if source.get("journal") and not any(p["type"] != "preprint" for p in before.get("publications", [])):

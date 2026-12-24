@@ -683,3 +683,29 @@ def test_arxiv_comments_do_not_requeue_old_checkpoint(db):
     enqueue(db, row["arxiv"], row, "rejected")
     assert not enqueue(db, row["arxiv"], dict(row, comments="Accepted at ICLR"), "initial")
     assert db.execute("SELECT stage FROM work").fetchone()[0] == "rejected"
+
+
+def test_metadata_only_revision_prepares_once_without_calling_model(db, config, catalog_data, monkeypatch):
+    catalog, vocab = catalog_data
+    paper = next(p for p in catalog["papers"] if p["id"] == "object-anchor")
+    pub = next(p for p in paper["publications"] if p.get("arxiv"))
+    source = dict(
+        paper=paper["id"],
+        arxiv=pub["arxiv"],
+        title=paper["title"],
+        abstract=paper["abstract"],
+        published=paper["published"],
+        updated="2026-12-20",
+        version=12,
+    )
+    key = "revision:" + pub["arxiv"]
+    enqueue(db, key, source, "research")
+    db.execute("UPDATE work SET received='2026-12-21' WHERE id=?", (key,))
+    monkeypatch.delenv("LLM_API_KEY", raising=False)
+    assert maintain.prepare(db, config, catalog, vocab, task="weekly")["prepared"] == 1
+    row = db.execute("SELECT * FROM work WHERE id=?", (key,)).fetchone()
+    result = json.loads(row["result"])
+    assert row["stage"] == "ready" and result["source_digest"] == maintain.digest(paper)
+    assert result["leads"] == {"applied": ["arXiv:" + pub["arxiv"] + "v12"], "unresolved": []}
+    assert not db.execute("SELECT 1 FROM calls").fetchone()
+    assert maintain.prepare(db, config, catalog, vocab, task="weekly")["attempted"] == 0
