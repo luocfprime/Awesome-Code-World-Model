@@ -4,6 +4,18 @@ short_title: CSG Reconstruction Survey
 authors: [Pierre-Alain Fayolle, Markus Friedrich]
 
 publications:
+  - type: journal
+    venue: Computer-Aided Design
+    year: 2024
+    doi: 10.1016/j.cad.2023.103655
+    title: A Survey of Methods for Converting Unstructured Data to CSG Models
+    evidence:
+      - source: https://api.crossref.org/works/10.1016%2Fj.cad.2023.103655
+        location: 'Work metadata: title, journal, DOI and published-print date'
+        checked: '2026-12-16'
+      - source: https://arxiv.org/abs/2305.01220
+        location: Related DOI
+        checked: '2026-12-16'
   - type: preprint
     date: '2023-05-02'
     updated: '2023-05-02'
@@ -15,7 +27,6 @@ tldr: >-
   Reviews how to recover constructive solid geometry (CSG) programs from point clouds and meshes. Executing
   a tree of Boolean operations on primitives reconstructs a solid. Higher-level programs can express repeated
   structure with loops.
-
 abstract: >-
   The goal of this document is to survey existing methods for recovering CSG representations from unstructured
   data such as 3D point-clouds or polygon meshes. We review and discuss related topics such as the segmentation
@@ -53,4 +64,17 @@ verification:
   checked: '2026-12-16'
   source: https://arxiv.org/abs/2305.01220
   reading_scope: Abstract and selected sections of v1, especially §§2.3, 4.2.3 and 5.1.
+module_coverage:
+  bibliography:
+    status: partial
+    scope: [abstract, official_resources]
+    evidence:
+      - source: https://api.crossref.org/works/10.1016%2Fj.cad.2023.103655
+        location: 'Work metadata: title, journal, DOI and published-print date'
+        checked: '2026-12-16'
+      - source: https://arxiv.org/abs/2305.01220
+        location: Related DOI and submission history
+        checked: '2026-12-16'
+    note: >-
+      Checked the detected journal record and arXiv revision history; the publisher article page was unavailable.
 added: '2026-12-16'
