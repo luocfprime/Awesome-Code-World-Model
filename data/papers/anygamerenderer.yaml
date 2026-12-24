@@ -15,7 +15,6 @@ date_basis: arxiv_first_submission
 tldr: >-
   Transforms agent-built game footage into detailed visuals while preserving entity correspondence; a
   held-out benchmark measures entity counts, timing and spatial matching.
-
 abstract: >-
   AI coding agents can now build small playable games in minutes, but the results usually look like programmer
   art: gray blockouts, colored geometric primitives, and flat semantic blobs. We present AnyGameRenderer,
@@ -62,6 +61,31 @@ resources:
     kind: code
     url: https://github.com/AlayaLab/AnyGameRenderer
     provenance: https://github.com/AlayaLab/AnyGameRenderer
+  - id: weights
+    kind: weights
+    url: https://huggingface.co/AlayaLab/AnyGameRenderer
+    role: official
+    provenance: https://alaya-lab.github.io/AnyGameRenderer/
+    note: >-
+      The model card lists a LoRA adapter; the underlying file listing was not independently inspected.
+    evidence:
+      - source: https://alaya-lab.github.io/AnyGameRenderer/
+        location: Header, Model link
+        checked: '2026-11-24'
+      - source: https://huggingface.co/AlayaLab/AnyGameRenderer
+        location: Model card, introduction and Files
+        checked: '2026-11-24'
+  - id: data
+    kind: data
+    url: https://huggingface.co/datasets/AlayaLab/AnyGameRenderer-data
+    role: official
+    provenance: https://alaya-lab.github.io/AnyGameRenderer/
+    note: >-
+      Linked by the project page; dataset contents and download access were not verified.
+    evidence:
+      source: https://alaya-lab.github.io/AnyGameRenderer/
+      location: Header, Dataset link
+      checked: '2026-11-24'
 resources_checked: '2026-11-24'
 resources_note: >-
   Official resources checked against primary abstract/project/repository. No code execution or independent
@@ -71,4 +95,17 @@ verification:
   basis: primary_abstract
   checked: '2026-11-24'
   source: https://arxiv.org/abs/2610.31466
+module_coverage:
+  resources:
+    note: >-
+      Checked the project links and model card; the dataset card and model file listing could not be inspected.
+    evidence:
+      - source: https://alaya-lab.github.io/AnyGameRenderer/
+        location: Header links to Model and Dataset
+        checked: '2026-11-24'
+      - source: https://huggingface.co/AlayaLab/AnyGameRenderer
+        location: Model card, introduction and Files
+        checked: '2026-11-24'
+    status: partial
+    scope: [official_resources, model_card]
 added: '2026-11-24'
