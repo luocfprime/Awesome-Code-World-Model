@@ -14,8 +14,14 @@ publications:
   - type: conference
     venue: NeurIPS 2025
     year: 2025
+    doi: 10.52202/085713-0896
     source: >-
       https://papers.neurips.cc/paper_files/paper/2025/hash/262dd62fd1bbb30d6a6b4d578f5e65ff-Abstract-Conference.html
+    evidence:
+      source: >-
+        https://papers.neurips.cc/paper_files/paper/2025/hash/262dd62fd1bbb30d6a6b4d578f5e65ff-Abstract-Conference.html
+      location: Title, proceedings information and DOI
+      checked: '2026-12-19'
   - type: preprint
     date: '2025-05-16'
     updated: '2025-11-19'
@@ -27,7 +33,6 @@ tldr: >-
   Small programs predict aspects of a game transition. A weighted product of their predictions defines
   a stochastic simulator, with weights fitted from trajectories. Planning in Atari games tests transfer
   to unseen levels.
-
 abstract: >-
   Learning how the world works is central to building AI agents that can adapt to complex environments.
   Traditional world models based on deep learning demand vast amounts of training data, and do not flexibly
@@ -76,4 +81,17 @@ verification:
   reading_scope: >-
     Abstract and selected passages in v4, the expert synthesis and weight fitting procedure on p. 5 and
     the planning evaluation.
+module_coverage:
+  bibliography:
+    status: partial
+    scope: [abstract, official_resources]
+    evidence:
+      - source: >-
+          https://papers.neurips.cc/paper_files/paper/2025/hash/262dd62fd1bbb30d6a6b4d578f5e65ff-Abstract-Conference.html
+        location: Title, proceedings information and DOI
+        checked: '2026-12-19'
+      - source: https://arxiv.org/abs/2505.10819
+        location: Submission history
+        checked: '2026-12-19'
+    note: Checked the detected proceedings DOI and arXiv revision history.
 added: '2026-12-16'
