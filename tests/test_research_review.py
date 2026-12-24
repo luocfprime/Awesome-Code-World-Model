@@ -11,6 +11,15 @@ import pytest
 from cwm.agents.source_tools import SourceReader, download, public_address, public_ip, source_url
 
 
+@pytest.mark.parametrize("reason", ["HTTP 429", "timeout"])
+def test_arxiv_failure_diagnostic(monkeypatch, reason):
+    from cwm.agents import source_tools
+
+    monkeypatch.setattr(source_tools, "run_child", lambda *_: {"status": "unavailable", "reason": reason})
+    with pytest.raises(ValueError, match=reason):
+        source_tools.fetch_arxiv_atom("https://export.arxiv.org/api/query?id_list=2612.11686")
+
+
 @pytest.mark.parametrize(
     "url",
     [

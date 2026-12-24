@@ -314,8 +314,11 @@ def fetch_arxiv_atom(url):
     try:
         result = run_child({"operation": "atom", "url": url, "limit": MAX_TEXT_BYTES}, 20)
         if result["status"] != "ok":
-            raise ValueError("arXiv metadata unavailable")
+            reason = result.get("reason", "source unavailable")
+            raise ValueError(f"arXiv metadata unavailable ({reason})")
         return base64.b64decode(result["data"], validate=True)
+    except subprocess.TimeoutExpired as exc:
+        raise ValueError("arXiv metadata unavailable (timeout)") from exc
     except (KeyError, TypeError, subprocess.SubprocessError) as exc:
         raise ValueError("arXiv metadata unavailable") from exc
 
@@ -424,9 +427,14 @@ def worker_main():
     try:
         request = json.loads(sys.stdin.read(10_000))
         print(json.dumps(worker(request), ensure_ascii=False))
-    except Exception:
+    except Exception as exc:
         # Never return arbitrary exception text or private process details.
-        print('{"status":"unavailable"}')
+        reason = "source unavailable"
+        if isinstance(exc, (TimeoutError, urllib3.exceptions.TimeoutError)):
+            reason = "timeout"
+        elif isinstance(exc, ValueError) and re.fullmatch(r"HTTP [0-9]{3}", str(exc)):
+            reason = str(exc)
+        print(json.dumps({"status": "unavailable", "reason": reason}))
 
 
 if __name__ == "__main__":
