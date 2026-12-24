@@ -56,6 +56,7 @@ def raw_page(data):
                 abstract=field("abstract"),
                 doi=field("doi"),
                 journal=field("journal-ref"),
+                comments=field("comments"),
             )
         )
     if not rows and not page.findall("{*}record"):

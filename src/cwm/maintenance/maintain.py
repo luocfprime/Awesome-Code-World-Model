@@ -13,6 +13,7 @@ from cwm.agents.llm import provider_error
 from cwm.catalog.core import load_catalog, validate_catalog
 from cwm.catalog.identifiers import identifier_index
 from cwm.catalog.json_source import digest
+from cwm.maintenance.links import filter_changes
 from cwm.maintenance.queue import connect, move, runtime, start_work
 from cwm.maintenance.screen import (
     ScreeningResult,
@@ -216,7 +217,8 @@ def prepare(db, config, catalog, vocab, limit=None, *, task=None):
     rows = list(
         db.execute(
             f"""SELECT * FROM work WHERE stage='research' AND {TASK_FILTER}
-               ORDER BY (reason='relevant') DESC, (json_extract(source, '$.changes.publication') IS NOT NULL) DESC,
+               ORDER BY (reason='relevant') DESC, (json_extract(source, '$.changes.publication') IS NOT NULL
+                       OR json_extract(source, '$.changes.conference') IS NOT NULL) DESC,
                         received DESC, json_extract(source, '$.published') DESC, id LIMIT ?""",
             (task, task == "weekly", limit if limit is not None else -1),
         )
@@ -231,6 +233,14 @@ def prepare(db, config, catalog, vocab, limit=None, *, task=None):
             with db:
                 move(db, key, "manual", "Reconcile changed identity")
             continue
+        if before and "changes" in source:
+            source["changes"] = filter_changes(before, source["changes"])
+            if not source["changes"] and not source.get("arxiv"):
+                with db:
+                    db.execute(
+                        "UPDATE work SET stage='rejected', reason='No new resource leads' WHERE id=?", (key,)
+                    )
+                continue
         try:
             if not before:
                 time.sleep(3.2)
@@ -269,7 +279,8 @@ def prepare(db, config, catalog, vocab, limit=None, *, task=None):
                 leads = lead_disposition(source, before, draft or base)
                 result["leads"] = leads
                 if not leads["applied"]:
-                    move(db, key, "manual", "No detected change addressed", result)
+                    stage = "manual" if leads["unresolved"] else "rejected"
+                    move(db, key, stage, "No detected change addressed", result)
                     continue
             if not draft or draft == base:
                 move(
@@ -299,6 +310,8 @@ def open_pr(db, row, catalog, vocab, repo, cache=None):
     source = json.loads(row["source"])
     notes = "Automated proposal. Inspect evidence and scope."
     if before and ("changes" in source or "arxiv" in source):
+        if "changes" in source:
+            source["changes"] = filter_changes(before, source["changes"])
         leads = lead_disposition(source, before, draft)
         result["leads"] = leads
         if not leads["applied"]:
