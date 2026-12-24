@@ -52,7 +52,7 @@ def submit(client, sha, root=ROOT):
         return True
 
     pulls = client.repo("/pulls")
-    for pr in client.pages(pulls, {"base": "main", "state": "open"}):
+    for pr in client.open_pulls():
         if (
             pr["head"]["repo"]
             and pr["head"]["repo"]["full_name"] == client.repository

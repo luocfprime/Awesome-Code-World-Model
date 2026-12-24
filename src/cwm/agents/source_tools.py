@@ -6,7 +6,6 @@ model or GitHub credentials.
 """
 
 import base64
-import hashlib
 import ipaddress
 import json
 import re
@@ -245,7 +244,6 @@ def worker(request):
         "requested_url": url,
         "url": final_url,
         "bytes": len(data),
-        "sha256": hashlib.sha256(data).hexdigest(),
         "limited": truncated,
     }
     if operation == "atom":
@@ -322,9 +320,8 @@ def fetch_arxiv_atom(url):
         raise ValueError("arXiv metadata unavailable") from exc
 
 
-def inspected_evidence(lines, observations):
+def inspected_evidence(lines, urls):
     """Each citation must name an exact source observed in this session."""
-    urls = {s[k] for s in observations for k in ("url", "requested_url")}
     return bool(lines) and all(
         (links := re.findall(r"https://[^\s<>]+", line)) and all(link.rstrip(".,;") in urls for link in links)
         for line in lines
@@ -339,9 +336,8 @@ class SourceReader:
         self.remaining_bytes = max_bytes
         self.deadline = deadline
         self.calls = 0
-        self.observations = []
+        self.inspected_urls = set()
         self.failures = 0
-        self.limited = False
         self._transport = transport or run_child
         self._lock = Lock()
 
@@ -383,41 +379,34 @@ class SourceReader:
                 self.failures += 1
                 return {"status": "unavailable", "reason": "Source unavailable, blocked or too large"}
             self.remaining_bytes += limit - result["bytes"]
-            self.limited |= bool(result.get("limited"))
             if operation == "inspect":
-                self.observations.append(
-                    {key: result[key] for key in ("requested_url", "url", "sha256", "location", "limited")}
-                )
+                self.inspected_urls.update((parameters["url"], result["url"]))
             return result
 
     def fetch_url(self, url: str, find: str = "", offset: int = 0) -> str:
         """Read untrusted HTTPS text near a term. Continue with next_offset and the same URL and find."""
         if not 0 <= offset <= MAX_TEXT_BYTES:
             return "Invalid offset"
-        result = self._call("inspect", url=url, find=find, offset=offset)
-        return json.dumps(
-            {k: v for k, v in result.items() if k not in ("bytes", "sha256", "requested_url")},
-            ensure_ascii=False,
-        )
+        return self._tool("inspect", url=url, find=find, offset=offset)
 
     def search_github(self, query: str) -> str:
         """Search up to five public repository candidates; inspect the actual repository afterward."""
-        return self._search("search_github", query)
+        return self._tool("search_github", query=query)
 
     def search_publications(self, title: str) -> str:
         """Find publication candidates from Crossref; inspect the actual publisher afterward."""
-        return self._search("search_publications", title)
+        return self._tool("search_publications", query=title)
 
     def search_huggingface(self, query: str, kind: str) -> str:
         """Search model or dataset cards, then inspect each relevant card."""
         if kind not in ("models", "datasets"):
             return "Use models or datasets as the search kind."
-        return self._search("search_" + kind, query)
+        return self._tool("search_" + kind, query=query)
 
-    def _search(self, operation, query):
-        result = self._call(operation, query=query)
+    def _tool(self, operation, **parameters):
+        result = self._call(operation, **parameters)
         return json.dumps(
-            {k: v for k, v in result.items() if k not in ("bytes", "sha256", "requested_url")},
+            {k: v for k, v in result.items() if k not in ("bytes", "requested_url")},
             ensure_ascii=False,
         )
 

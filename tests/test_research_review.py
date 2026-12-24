@@ -114,7 +114,6 @@ def transport(request, timeout):
     return {
         "status": "ok",
         "bytes": 1,
-        "sha256": "c" * 64,
         "url": request["url"],
         "requested_url": request["url"],
         "text": "Read source text.",
@@ -137,7 +136,7 @@ def test_unicode_continuation_and_citation_boundary(monkeypatch):
     )
     assert first["text"] + second["text"] == data.decode()
     assert "next_offset" not in second
-    observed = [{"url": URL, "requested_url": URL}]
+    observed = {URL}
     assert tools.inspected_evidence([URL + " section 1"], observed)
     assert not tools.inspected_evidence([URL + "2 section 1"], observed)
     assert not tools.inspected_evidence([URL + " https://unseen.org/"], observed)
