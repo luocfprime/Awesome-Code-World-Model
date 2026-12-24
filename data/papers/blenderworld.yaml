@@ -31,7 +31,6 @@ tldr: >-
   223 reference-driven creation tasks require editable Blender deliverables. 2,651 binary rubrics and
   multi-view visual ratings test instruction and structural fidelity across text, image, video and specification
   inputs.
-
 abstract: >-
   Recent advances in multimodal large language models (MLLMs) have enabled them to act as autonomous agents,
   creating and editing 3D models via code or direct software manipulation. In practical workflows, these
@@ -51,7 +50,6 @@ abstract: >-
 
 track:
   primary: benchmark
-
 domains: [general]
 
 technical_details:
@@ -62,7 +60,27 @@ technical_details:
       access: public
       scale_note: 223 tasks; 2,651 binary rubrics
       resource: data
-
+      releases:
+        - released: true
+          coverage: unknown
+          access: public
+          resource: data
+          evidence:
+            - source: https://huggingface.co/datasets/Qwen/BlenderWorld
+              location: BlenderWorld-Harbor; Inputs, outputs and scoring
+              checked: '2026-10-21'
+            - source: https://github.com/QwenLM/BlenderWorld/blob/main/docs/harbor.md
+              location: Run BlenderWorld with Harbor; Export locally
+              checked: '2026-10-21'
+          subset: BlenderWorld-Harbor export
+          purpose: [evaluation]
+      evidence:
+        source: https://huggingface.co/datasets/Qwen/BlenderWorld
+        location: BlenderWorld-Harbor; Layout and runtime
+        checked: '2026-10-21'
+      note: >-
+        The Harbor export packages 223 tasks from the same frozen dataset for generation and independent
+        verification; no oracle solution is bundled.
   benchmarks:
     - id: benchmark-blenderworld
       name: BlenderWorld
@@ -72,7 +90,6 @@ technical_details:
       caveat: >-
         Broad creation coverage; not a dedicated dynamics or closed-loop physics benchmark.
       source: https://github.com/QwenLM/BlenderWorld
-
   code_roles: [scene]
   world_representation:
     representations: [scene_program]
@@ -94,10 +111,50 @@ resources:
     kind: data
     url: https://huggingface.co/datasets/Qwen/BlenderWorld
     provenance: https://github.com/QwenLM/BlenderWorld
+  - id: modelscope-data
+    kind: data
+    url: https://modelscope.cn/datasets/Qwen/BlenderWorld
+    role: official
+    provenance: https://blenderworld.github.io/
+    note: >-
+      The project links this ModelScope dataset page; the inspected page exposed only its title, not its
+      files or access terms.
+    reachability: reachable
+    checked: '2026-10-21'
+    evidence:
+      source: https://blenderworld.github.io/
+      location: 'Header links: ModelScope'
+      checked: '2026-10-21'
 resources_checked: '2026-10-21'
 
 verification:
   basis: official_project
   checked: '2026-10-21'
   source: https://github.com/QwenLM/BlenderWorld
+module_coverage:
+  resources:
+    note: >-
+      Checked the newly linked ModelScope landing page, but could not inspect its files or access terms.
+    evidence:
+      - source: https://blenderworld.github.io/
+        location: Header resource links
+        checked: '2026-10-21'
+      - source: https://modelscope.cn/datasets/Qwen/BlenderWorld
+        location: Page title
+        checked: '2026-10-21'
+    status: partial
+    scope: [official_resources, data_card]
+  datasets:
+    evidence:
+      - source: https://huggingface.co/datasets/Qwen/BlenderWorld
+        location: BlenderWorld-Harbor; Layout and runtime
+        checked: '2026-10-21'
+      - source: https://github.com/QwenLM/BlenderWorld/blob/main/docs/harbor.md
+        location: Run BlenderWorld with Harbor
+        checked: '2026-10-21'
+    status: partial
+    scope: [data_card, official_resources]
+    note: >-
+      Checked the documented Harbor export and its relation to the frozen benchmark dataset; release date
+      and complete contents were not independently established.
 added: '2026-10-21'
