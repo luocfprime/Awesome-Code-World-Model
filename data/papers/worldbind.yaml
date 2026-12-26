@@ -1,0 +1,262 @@
+id: worldbind
+title: 'WorldBind: Explicit Correspondence Makes 4D Composition Easy'
+short_title: 'WorldBind: Explicit Correspondence Makes 4D Composition Easy'
+authors:
+  - Jiahan Zhang
+  - Shaoteng Liu
+  - Tianyu Wang
+  - Chongjian Ge
+  - Soo Ye Kim
+  - Yijun Li
+  - Yuqian Zhou
+  - Zhifei Zhang
+  - Haodong Li
+  - Zhe Lin
+  - Anand Bhattad
+
+publications:
+  - type: preprint
+    date: '2026-12-07'
+    updated: '2026-12-07'
+    version: v1
+    arxiv: '2612.11686'
+published: '2026-12-07'
+date_basis: arxiv_first_submission
+
+tldr: >-
+  WorldBind uses shared 3D coordinates to connect reference appearances with rendered guidance for controllable
+  4D video composition. It trains on monocular videos using cross-time reprojection and supports agent-assisted
+  scene authoring in Blender.
+abstract: >-
+  4D composition places subjects from image and video references in a shared scene and controls their
+  motion and the camera. Existing methods address these tasks with separate models. We observe that a
+  pretrained video model renders reference appearance well but often struggles to match each region of
+  a guidance video to the correct reference. Building on this observation, we introduce WorldBind, a single
+  model for 4D composition that makes this correspondence explicit. Paired RGB and XYZ inputs make this
+  correspondence explicit: RGB provides appearance, while shared world coordinates encoded as colors link
+  guidance videos to reference images. We train the model on monocular videos alone with cross-time reprojection,
+  which renders each guidance frame from content observed at other frames. This removes the copying shortcut
+  and needs no authored controls or paired editing data. At inference, an LLM agent helps users author
+  the 4D scene in Blender. One model performs six tasks, surpasses specialized methods on camera retargeting
+  and motion editing, and outperforms standard fine-tuning with fewer training iterations. Our project
+  website is https://worldbind.github.io/.
+contributions:
+  - >-
+    Pairs RGB appearance with color-encoded world coordinates to associate guidance surfaces with their
+    reference images.
+  - >-
+    Constructs self-supervision from monocular videos by reprojecting content observed at other times,
+    reducing the shortcut of copying target frames.
+  - >-
+    Uses an LLM agent to edit a shared 4D scene in Blender and combines LoRA-guided early denoising with
+    pretrained-model appearance refinement.
+
+track:
+  primary: method
+tasks: [scene_construction, controlled_rendering]
+domains: [video]
+taxonomy:
+  - node: proxy-conditioned-rendering
+    reason: >-
+      An authored 4D scene supplies RGB and world-coordinate guidance to the video generator.
+
+technical_details:
+  models:
+    - note: >-
+        The same checkpoint supports the individual composition tasks. At inference, adapters guide early
+        denoising and are switched off for later appearance refinement.
+      id: worldbind
+      roles: [renderer]
+      name: WorldBind
+      generates: [video]
+      evidence:
+        source: https://worldbind.github.io/
+        location: Individual Tasks; Method, inference diagram; Model Adaptation
+        checked: '2026-12-23'
+  proxies:
+    - id: authored_guidance
+      source: engine
+      representation: >-
+        RGB and color-encoded XYZ guidance videos rendered from an authored 4D scene in a shared world
+        frame.
+      modalities: [rgb, video, geometry]
+      evidence:
+        source: https://worldbind.github.io/
+        location: Method, inference diagram and Represent
+        checked: '2026-12-23'
+  conditioning:
+    - target: worldbind
+      signal: rgb
+      role: input
+      stages: [inference]
+      purpose: Provide rendered appearance guidance.
+      proxy: authored_guidance
+      evidence:
+        source: https://worldbind.github.io/
+        location: Method, inference diagram and section 5.1
+        checked: '2026-12-23'
+    - note: >-
+        World positions are encoded as XYZ colors in the guidance video; matching colors link surfaces
+        to reference images.
+      target: worldbind
+      signal: geometry
+      role: input
+      stages: [inference]
+      purpose: >-
+        Specify reference-to-surface correspondence and intended spatial motion.
+      proxy: authored_guidance
+      evidence:
+        source: https://worldbind.github.io/
+        location: Method, inference diagram and section 5.1
+        checked: '2026-12-23'
+  agentic_construction:
+    planning: >-
+      A user describes the shot; an LLM agent edits the 4D scene and the user reviews it in the Blender
+      viewport.
+    tools: [Blender MCP]
+    execution_environment: Blender
+    evidence:
+      source: https://worldbind.github.io/
+      location: Method, inference diagram
+      checked: '2026-12-23'
+  training:
+    status: trained
+    stages:
+      - note: >-
+          Guidance and references are constructed from each video's 4D reconstruction; the original video
+          supplies the target. LoRA training emphasizes high noise levels.
+        id: lora_adaptation
+        models: [worldbind]
+        kind: adaptation
+        methods: [self_supervised_learning]
+        parameter_updates_by_model:
+          - model: worldbind
+            methods: [lora]
+        data:
+          - dataset: spatialvid_hq
+          - dataset: openvidhd_04m
+        evidence:
+          source: https://worldbind.github.io/
+          location: Sections 6.2 and 7.1
+          checked: '2026-12-23'
+  datasets:
+    - id: spatialvid_hq
+      name: SpatialVID-HQ
+      origin: existing
+      purpose: [training]
+      scale:
+        - unit: videos
+          scope: Videos used for WorldBind training
+          purpose: training
+          qualifier: approximate
+          value: 230000
+      evidence:
+        source: https://worldbind.github.io/
+        location: Section 6.2, training-video counts
+        checked: '2026-12-23'
+    - id: openvidhd_04m
+      name: OpenVidHD-0.4M
+      origin: existing
+      purpose: [training]
+      scale:
+        - unit: videos
+          scope: Videos used for WorldBind training
+          purpose: training
+          qualifier: approximate
+          value: 100000
+      evidence:
+        source: https://worldbind.github.io/
+        location: Section 6.2, training-video counts
+        checked: '2026-12-23'
+  evaluations:
+    - note: The authors report outperforming specialized methods on both tasks.
+      task: Camera retargeting and motion editing
+      role: used
+      models: [worldbind]
+      evidence:
+        source: https://arxiv.org/abs/2612.11686
+        location: Abstract
+        checked: '2026-12-23'
+
+resources:
+  - id: project
+    kind: project
+    url: https://worldbind.github.io/
+    role: official
+    provenance: https://arxiv.org/abs/2612.11686
+    reachability: reachable
+    checked: '2026-12-23'
+    evidence:
+      source: https://arxiv.org/abs/2612.11686
+      location: Abstract and project website comment
+      checked: '2026-12-23'
+
+verification:
+  basis: primary_abstract
+  checked: '2026-12-23'
+  source: https://arxiv.org/abs/2612.11686
+module_coverage:
+  technical_details:
+    status: partial
+    scope: [abstract, official_resources]
+    evidence:
+      source: https://worldbind.github.io/
+      location: Method, Training Data and Model Adaptation
+      checked: '2026-12-23'
+  classification:
+    status: partial
+    scope: [official_resources]
+    evidence:
+      source: https://worldbind.github.io/
+      location: Abstract and Method, inference diagram
+      checked: '2026-12-24'
+  resources:
+    evidence:
+      source: https://worldbind.github.io/
+      location: Project homepage and author links
+      checked: '2026-12-24'
+    status: partial
+    scope: [official_resources]
+  models:
+    status: partial
+    scope: [official_resources]
+    evidence:
+      source: https://worldbind.github.io/
+      location: Individual Tasks and Model Adaptation
+      checked: '2026-12-24'
+  proxies:
+    status: partial
+    scope: [official_resources]
+    evidence:
+      source: https://worldbind.github.io/
+      location: Method, Represent and Infer
+      checked: '2026-12-24'
+  conditioning:
+    status: partial
+    scope: [official_resources]
+    evidence:
+      source: https://worldbind.github.io/
+      location: Method, shared coordinates and reference inputs
+      checked: '2026-12-24'
+  training:
+    status: partial
+    scope: [official_resources]
+    evidence:
+      source: https://worldbind.github.io/
+      location: Training Data and Model Adaptation
+      checked: '2026-12-24'
+  datasets:
+    evidence:
+      source: https://worldbind.github.io/
+      location: Training Data, video counts
+      checked: '2026-12-24'
+    status: partial
+    scope: [official_resources]
+  evaluations:
+    status: partial
+    scope: [abstract]
+    evidence:
+      source: https://arxiv.org/abs/2612.11686
+      location: Abstract, comparison to specialized methods
+      checked: '2026-12-24'
+added: '2026-12-23'
